@@ -18,7 +18,7 @@ jobs:
       - name: Publish installable ZIP
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: eagle-whatsapp-cart-wp-1.0.2
-          name: Eagle WhatsApp Cart WordPress package 1.0.2
+          tag_name: eagle-whatsapp-cart-wp-1.0.3
+          name: Eagle WhatsApp Cart WordPress package 1.0.3
           files: eagle-whatsapp-cart.zip
           make_latest: false
