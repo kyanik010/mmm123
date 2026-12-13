@@ -19,11 +19,12 @@ final class Eagle_WhatsApp_Cart {
         add_action('wc_ajax_eagle_set_quantity', [$this, 'set_quantity']);
         add_action('wc_ajax_nopriv_eagle_set_quantity', [$this, 'set_quantity']);
         add_filter('woocommerce_get_checkout_url', [$this, 'checkout_url']);
+        add_filter('woocommerce_product_single_add_to_cart_text', [$this, 'single_product_button_text']);
     }
     public function assets() {
         if (is_admin() || !class_exists('WooCommerce')) return;
-        wp_enqueue_script('eagle-whatsapp-cart', plugin_dir_url(__FILE__) . 'assets/cart.js', ['jquery'], '1.0.0', true);
-        wp_enqueue_style('eagle-whatsapp-cart', plugin_dir_url(__FILE__) . 'assets/cart.css', [], '1.0.0');
+        wp_enqueue_script('eagle-whatsapp-cart', plugin_dir_url(__FILE__) . 'cart.js', ['jquery'], '1.0.0', true);
+        wp_enqueue_style('eagle-whatsapp-cart', plugin_dir_url(__FILE__) . 'cart.css', [], '1.0.0');
         wp_localize_script('eagle-whatsapp-cart', 'EagleCart', [
             'ajax' => WC_AJAX::get_endpoint('%%endpoint%%'),
             'nonce' => wp_create_nonce('eagle_cart_nonce'),
@@ -80,6 +81,7 @@ final class Eagle_WhatsApp_Cart {
         if (!$key || !isset(WC()->cart->get_cart()[$key])) wp_send_json_error(['message'=>'المنتج غير موجود في السلة']);
         WC()->cart->set_quantity($key,$qty,true); wp_send_json_success();
     }
+    public function single_product_button_text($text) { return 'الطلب عبر واتساب'; }
     public function checkout_url($url) { return $url; }
 }
 new Eagle_WhatsApp_Cart();
