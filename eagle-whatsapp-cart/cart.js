@@ -46,7 +46,7 @@ function sendProductToWhatsApp($form){
     if(price)lines.push('السعر: '+price);
     lines.push('رابط المنتج: '+window.location.href);
     lines.push('يرجى تأكيد الطلب.');
-    const url='https://wa.me/'+EagleCart.phone+'?text='+encodeURIComponent(lines.join('\\n'));
+    const url='https://wa.me/'+EagleCart.phone+'?text='+encodeURIComponent(lines.join('\n'));
     window.open(url,'_blank','noopener');
 }
 $(document).on('click','.add_to_cart_button:not(.product_type_variable), .single_add_to_cart_button',function(e){
