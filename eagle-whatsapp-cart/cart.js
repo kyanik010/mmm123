@@ -63,7 +63,7 @@ $(document).on('click','.add_to_cart_button:not(.product_type_variable), .single
 });
 $(document).on('submit','body.single-product form.cart',function(e){e.preventDefault();sendProductToWhatsApp($(this));});
 $(document).on('click','.added_to_cart',function(e){e.preventDefault();open();});
-$(document).on('click','a.cart-contents, a[href$="/cart/"], a[href*="?page_id="]',function(e){if($(this).hasClass('cart-contents')||/\/cart\/?(?:$|[?#])/.test(this.href)){e.preventDefault();open();}});
+$(document).on('click','a.cart-contents, a[href$="/cart/"], a[href*="page_id=9"], a[href*="/checkout"]',function(e){e.preventDefault();open();});
 $(document).on('click','#eagle-cart-close,#eagle-cart-overlay',close);
 $(document).on('click','#eagle-cart-items [data-step],#eagle-cart-items [data-remove]',function(){let $row=$(this).closest('.eagle-cart-item'),qty=parseInt($row.find('.eagle-qty span').text(),10)||1;let next=$(this).is('[data-remove]')?0:Math.max(0,qty+parseInt($(this).data('step'),10));post('eagle_set_quantity',{key:$row.data('key'),quantity:next}).done(refresh);});
 $(document).on('click','.eagle-coupon-chip',function(){let code=$(this).data('coupon');$('#eagle-coupon-code').val(code);$('#eagle-coupon-form').trigger('submit');});
