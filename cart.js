@@ -16,7 +16,52 @@ function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;',
 function strip(s){let d=document.createElement('div');d.innerHTML=s;return d.textContent||d.innerText||'';}
 function note(s,bad){$('#eagle-coupon-note').text(s).toggleClass('is-error',!!bad);}
 function add(id,qty,variation){if(busy)return;busy=true;let data={product_id:id,quantity:qty||1};if(variation)Object.assign(data,variation);post('add_to_cart',data).done(r=>{if(r&&r.error){window.location.href=r.product_url||EagleCart.cartUrl;return;}open();}).fail(()=>{window.location.href=EagleCart.cartUrl;}).always(()=>busy=false);}
-$(document).on('click','.add_to_cart_button:not(.product_type_variable), .single_add_to_cart_button',function(e){let $b=$(this),$form=$b.closest('form.cart');let id=$form.length?($form.find('[name=add-to-cart]').val()||$form.find('[name=product_id]').val()):$b.data('product_id');if(!id)return; e.preventDefault();let qty=$form.length?($form.find('[name=quantity]').val()||1):($b.data('quantity')||1);let vars={};if($form.length){$form.find('select[name^=attribute_],input[name^=attribute_]').each(function(){vars[$(this).attr('name')]=$(this).val();});let vid=$form.find('[name=variation_id]').val();if(vid)vars.variation_id=vid;}add(id,qty,vars);});
+function sendProductToWhatsApp($form){
+    if(!$form.length)return;
+    const form=$form[0];
+    if(form.checkValidity && !form.checkValidity()){if(form.reportValidity)form.reportValidity();return;}
+    const productId=$form.find('[name="add-to-cart"]').val()||$form.find('[name="product_id"]').val();
+    if(!productId)return;
+    const isVariable=$form.hasClass('variations_form')||$form.find('[name="variation_id"]').length>0;
+    const variationId=$form.find('[name="variation_id"]').val();
+    if(isVariable&&!variationId){window.alert('يرجى اختيار خيارات المنتج أولاً.');return;}
+    const productName=$('.product_title').first().text().trim()||document.title;
+    const quantity=$form.find('input.qty').val()||1;
+    const options=[];
+    $form.find('select[name^="attribute_"],input[name^="attribute_"]').each(function(){
+        const $field=$(this),value=$field.is('select')?$field.find('option:selected').text().trim():String($field.val()||'').trim();
+        if(!value||value===($field.attr('data-placeholder')||''))return;
+        let label=$form.find('label[for="'+$field.attr('id')+'"]').first().text().trim();
+        if(!label)label=$field.attr('name').replace(/^attribute_/,'').replace(/^pa_/,'').replace(/[-_]/g,' ');
+        options.push(label+': '+value);
+    });
+    let price=$('.woocommerce-variation-price .price:visible').first().text().trim();
+    if(!price)price=$('.summary > .price, .summary .price').first().text().trim();
+    const lines=[
+        'السلام عليكم، أرغب بطلب المنتج التالي من متجر Eagle Store:',
+        'المنتج: '+productName
+    ];
+    if(options.length)lines.push('خيارات المنتج: '+options.join('، '));
+    lines.push('الكمية: '+quantity);
+    if(price)lines.push('السعر: '+price);
+    lines.push('رابط المنتج: '+window.location.href);
+    lines.push('يرجى تأكيد الطلب.');
+    const url='https://wa.me/'+EagleCart.phone+'?text='+encodeURIComponent(lines.join('\\n'));
+    window.open(url,'_blank','noopener');
+}
+$(document).on('click','.add_to_cart_button:not(.product_type_variable), .single_add_to_cart_button',function(e){
+    let $b=$(this),$form=$b.closest('form.cart');
+    if($b.hasClass('single_add_to_cart_button')&&$('body').hasClass('single-product')){
+        e.preventDefault();sendProductToWhatsApp($form);return;
+    }
+    let id=$form.length?($form.find('[name="add-to-cart"]').val()||$form.find('[name="product_id"]').val()):$b.data('product_id');
+    if(!id)return;
+    e.preventDefault();
+    let qty=$form.length?($form.find('[name="quantity"]').val()||1):($b.data('quantity')||1),vars={};
+    if($form.length){$form.find('select[name^="attribute_"],input[name^="attribute_"]').each(function(){vars[$(this).attr('name')]=$(this).val();});let vid=$form.find('[name="variation_id"]').val();if(vid)vars.variation_id=vid;}
+    add(id,qty,vars);
+});
+$(document).on('submit','body.single-product form.cart',function(e){e.preventDefault();sendProductToWhatsApp($(this));});
 $(document).on('click','.added_to_cart',function(e){e.preventDefault();open();});
 $(document).on('click','a.cart-contents, a[href$="/cart/"], a[href*="?page_id="]',function(e){if($(this).hasClass('cart-contents')||/\/cart\/?(?:$|[?#])/.test(this.href)){e.preventDefault();open();}});
 $(document).on('click','#eagle-cart-close,#eagle-cart-overlay',close);
