@@ -2,7 +2,7 @@
 /**
  * Plugin Name: Eagle WhatsApp Cart
  * Description: SONIX-style side cart and WhatsApp checkout for Eagle Store.
- * Version: 1.0.0
+ * Version: 1.0.1
  * Author: Eagle Store
  */
 if (!defined('ABSPATH')) exit;
@@ -23,8 +23,8 @@ final class Eagle_WhatsApp_Cart {
     }
     public function assets() {
         if (is_admin() || !class_exists('WooCommerce')) return;
-        wp_enqueue_script('eagle-whatsapp-cart', plugin_dir_url(__FILE__) . 'cart.js', ['jquery'], '1.0.0', true);
-        wp_enqueue_style('eagle-whatsapp-cart', plugin_dir_url(__FILE__) . 'cart.css', [], '1.0.0');
+        wp_enqueue_script('eagle-whatsapp-cart', plugin_dir_url(__FILE__) . 'cart.js', ['jquery'], '1.0.1', true);
+        wp_enqueue_style('eagle-whatsapp-cart', plugin_dir_url(__FILE__) . 'cart.css', [], '1.0.1');
         wp_localize_script('eagle-whatsapp-cart', 'EagleCart', [
             'ajax' => WC_AJAX::get_endpoint('%%endpoint%%'),
             'nonce' => wp_create_nonce('eagle_cart_nonce'),
