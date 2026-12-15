@@ -2,14 +2,14 @@
 /**
  * Plugin Name: Eagle WhatsApp Cart
  * Description: Direct WooCommerce product orders through WhatsApp for SONIX Store.
- * Version: 1.1.0
+ * Version: 1.1.1
  * Author: SONIX
  */
 if (!defined('ABSPATH')) exit;
 
 final class Eagle_WhatsApp_Cart {
     const PHONE = '966553632113';
-    const VERSION = '1.1.0';
+    const VERSION = '1.1.1';
 
     public function __construct() {
         add_action('wp_enqueue_scripts', [$this, 'assets']);
