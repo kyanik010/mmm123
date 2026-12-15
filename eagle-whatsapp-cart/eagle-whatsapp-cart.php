@@ -131,49 +131,43 @@ final class Eagle_WhatsApp_Cart {
             }
         }
 
-        $cart = WC()->cart;
-        $saved_contents = $cart->get_cart_contents();
-        $saved_removed = $cart->get_removed_cart_contents();
-        $saved_coupons = $cart->get_applied_coupons();
+        // Use an isolated cart instance so the shopper's real cart, fees and shipping state remain untouched.
+        $original_cart = WC()->cart;
         $quote = null;
         $coupon_error = '';
-
         try {
-            $cart->empty_cart(false);
-            $cart->remove_coupons();
-            $cart_item_key = $cart->add_to_cart($product_id, $quantity, $variation_id, $variation);
+            $quote_cart = new WC_Cart();
+            $quote_cart->empty_cart(false);
+            WC()->cart = $quote_cart;
+
+            $cart_item_key = $quote_cart->add_to_cart($product_id, $quantity, $variation_id, $variation);
             if (!$cart_item_key) {
                 throw new Exception('تعذر إضافة المنتج إلى معاينة الطلب.');
             }
-            if ($coupon_code && !$cart->apply_coupon($coupon_code)) {
+            if ($coupon_code && !$quote_cart->apply_coupon($coupon_code)) {
                 $notices = wc_get_notices('error');
                 $coupon_error = $notices ? wp_strip_all_tags($notices[0]['notice']) : 'كود الخصم غير صالح لهذا المنتج.';
                 throw new Exception($coupon_error);
             }
-            $cart->calculate_totals();
+            $quote_cart->calculate_totals();
             $quote = [
-                'subtotal' => (float) $cart->get_subtotal(),
-                'discount' => (float) $cart->get_discount_total(),
-                'total' => (float) $cart->get_total('edit'),
+                'subtotal' => (float) $quote_cart->get_subtotal(),
+                'discount' => (float) $quote_cart->get_discount_total(),
+                'total' => (float) $quote_cart->get_total('edit'),
                 'currency' => get_woocommerce_currency(),
                 'coupon' => $coupon_code,
-                'applied_coupons' => array_values($cart->get_applied_coupons()),
+                'applied_coupons' => array_values($quote_cart->get_applied_coupons()),
             ];
         } catch (Throwable $e) {
-            $cart->set_cart_contents($saved_contents);
-            $cart->set_removed_cart_contents($saved_removed);
-            $cart->set_applied_coupons($saved_coupons);
-            $cart->calculate_totals();
+            $coupon_error = $coupon_error ?: $e->getMessage();
+        } finally {
+            WC()->cart = $original_cart;
             wc_clear_notices();
-            wp_send_json_error(['message' => $coupon_error ?: $e->getMessage()], 400);
         }
 
-        // Restore the shopper's pre-existing WooCommerce cart without persisting the temporary quote.
-        $cart->set_cart_contents($saved_contents);
-        $cart->set_removed_cart_contents($saved_removed);
-        $cart->set_applied_coupons($saved_coupons);
-        $cart->calculate_totals();
-        wc_clear_notices();
+        if (!$quote) {
+            wp_send_json_error(['message' => $coupon_error ?: 'تعذر حساب إجمالي الطلب.'], 400);
+        }
 
         $details = $this->product_details($product);
         $formatted = [
