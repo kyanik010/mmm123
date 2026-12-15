@@ -1,4 +1,4 @@
-/* SONIX direct-order buttons. The existing activation-guide control is intentionally untouched. */
+/* SONIX direct-order buttons. Existing activation-guide controls are intentionally untouched. */
 .sonix-product-order-link{display:inline-flex!important;align-items:center;justify-content:center;text-decoration:none!important}
 body.single-product .single_add_to_cart_button{cursor:pointer}
 body.single-product .single_add_to_cart_button.loading{opacity:.65;pointer-events:none}
@@ -8,5 +8,9 @@ body.single-product .single_add_to_cart_button.loading{opacity:.65;pointer-event
 .sonix-product-coupon small{font-size:12px;line-height:1.6;color:#758095}
 .sonix-product-order-status{min-height:0;margin:0;font-size:13px;color:#16804a}
 .sonix-product-order-status.is-error{color:#bd3030}
-/* Hide WooCommerce cart controls and mini-cart UI without touching unrelated green guide buttons. */
-a.cart-contents,.site-header-cart,.header-cart,.header-cart-link,.elementor-widget-woocommerce-menu-cart,.elementor-menu-cart__toggle,.elementor-menu-cart__container,.wc-block-mini-cart,.wp-block-woocommerce-mini-cart,.widget_shopping_cart,.woocommerce.widget_shopping_cart{display:none!important}
+/* Hide WooCommerce cart/minicart controls only; do not target the activation guide. */
+a.cart-contents,.site-header-cart,.header-cart,.header-cart-link,
+.elementor-widget-woocommerce-menu-cart,.elementor-menu-cart__toggle,.elementor-menu-cart__container,
+.elementor-menu-cart__main,.elementor-menu-cart__products,.elementor-menu-cart__footer,
+.wc-block-mini-cart,.wp-block-woocommerce-mini-cart,.widget_shopping_cart,.woocommerce.widget_shopping_cart,
+a[href*="page_id=37"]{display:none!important}
