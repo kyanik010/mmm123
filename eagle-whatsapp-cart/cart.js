@@ -19,7 +19,7 @@ function buildMessage(data){
     lines.push('الإجمالي النهائي: '+moneyText(data.total));
     lines.push('رابط المنتج: '+window.location.href);
     lines.push('أرجو تأكيد الطلب. شكراً لكم.');
-    return lines.join('\\n');
+    return lines.join('\n');
 }
 function getVariation(form){
     const values={};
