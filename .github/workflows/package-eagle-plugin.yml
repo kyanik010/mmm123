@@ -13,6 +13,10 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      - name: Validate PHP syntax
+        run: php -l eagle-whatsapp-cart/eagle-whatsapp-cart.php
+      - name: Validate JavaScript syntax
+        run: node --check eagle-whatsapp-cart/cart.js
       - name: Build plugin ZIP
         run: zip -r eagle-whatsapp-cart.zip eagle-whatsapp-cart
       - name: Publish installable ZIP
